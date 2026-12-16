@@ -1,65 +1,53 @@
 package com.example.mybookshelf.screens.home
 
-import android.app.Activity
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.navigation3.runtime.NavKey
+import kotlin.collections.listOf
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    userName: String,
-    onBack: () -> Unit
+    name: String,
+    onBack: () -> NavKey,
+    goToAddScreen: () -> Unit,
+    goToEditScreen: () -> Unit,
+    homeViewModel: HomeViewModel
 ) {
-    val context = LocalContext.current
-
-    val crema = Color(0xFFFFF8F0)
-    val marron = Color(0xFF5D4037)
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+    val contentIndex = homeViewModel.contentIndex.observeAsState(0)
+    val bookList = homeViewModel.bookList.observeAsState(listOf())
 
     Scaffold(
-        containerColor = crema,
-
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.End
-            ) {
-                TextButton(
-                    onClick = {
-                        (context as? Activity)?.finishAffinity()
-                    }
-
-                ) {
-                    Text(
-                        text = "✕",
-                        color = marron,
-                        fontSize = 26.sp
-                    )
-                }
-            }
-        }
-    ) { innerPadding ->
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Bienvenid@ a MyBookShelf",
-                color = marron,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold
+            HomeTopBar(
+                scrollBehavior = scrollBehavior,
+                user = getNameCleared(name),
+                onBack = onBack,
+                goToEditScreen = goToEditScreen
             )
-        }
+        },
+        bottomBar = {
+            HomeNavigationBar(contentIndex.value) {
+                homeViewModel.onContentIndexChange(it)
+            }
+        },
+        floatingActionButton = { HomeAddBookFAB(goToAddScreen) },
+        floatingActionButtonPosition = FabPosition.Start
+    ) { innerPadding ->
+        HomeContent(innerPadding, bookList.value)
     }
 }

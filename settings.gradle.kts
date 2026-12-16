@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MyBookShelf"
+rootProject.name = "MyBookshelf"
 include(":app")
  

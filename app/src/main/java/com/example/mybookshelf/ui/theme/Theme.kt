@@ -12,15 +12,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
+    primary = Main,
+    secondary = Secondary,
     tertiary = Pink80
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = Main,
+    secondary = Secondary,
+    tertiary = Pink40,
+    background = androidx.compose.ui.graphics.Color(0xFFFFF8F0),
+    surface = androidx.compose.ui.graphics.Color(0xFFFFF8F0),
+    onBackground = Secondary,
+    onSurface = Secondary
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
@@ -34,10 +38,10 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun MyBookShelfTheme(
+fun MyBookshelfTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
